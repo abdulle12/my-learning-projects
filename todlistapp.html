@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Modern Simple Todo List</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --accent:#FFCE12;
+      --muted:#9aa3b2;
+      --done:#28c76f;
+      --danger:#253340;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:#111;display:flex;align-items:flex-start;justify-content:center;padding:40px}
+    .app{width:100%;max-width:900px}
+
+    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+    header img{height:58px;width:58px;object-fit:cover;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,0.08)}
+    header .title{display:flex;flex-direction:column;min-width:0}
+    header h1{margin:0;font-size:20px;white-space:normal;overflow-wrap:anywhere}
+    header p{margin:0;color:var(--muted);font-size:13px;white-space:normal;overflow-wrap:anywhere}
+
+    /* ----------------------------
+       MODERN ADD LIST INPUT BLOCK
+    ----------------------------- */
+    .add-list-block {
+      background: white;
+      padding: 18px;
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+      border: 1px solid #e8ebf1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .add-list-block input {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #e1e4eb;
+      font-size: 15px;
+    }
+
+    /* Small clean add button */
+    .add-list-block button {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 0;
+      background: var(--accent);
+      color: black;
+      font-weight: 600;
+      font-size: 14px;
+      width: fit-content;
+      align-self: flex-start;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .add-list-block button:hover {
+      filter: brightness(1.05);
+    }
+
+    /* -------------------------------- */
+
+    .lists{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+
+    .card{background:var(--card);padding:12px;border-radius:12px;box-shadow:0 6px 18px rgba(23,23,23,0.05);border:1px solid rgba(15,15,15,0.03);min-width:0}
+    .card.all-done{background:linear-gradient(135deg, #d5ffe4, #f2fff8); border-color: #28c76f;}
+    .card .head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+    .card h3{margin:0;font-size:16px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;min-width:0}
+    .card .meta{display:flex;gap:8px;align-items:center}
+    .pill{padding:6px 8px;border-radius:8px;font-size:12px;background:#f2f4f8;color:var(--muted)}
+
+    .subtasks{margin-top:10px;display:flex;flex-direction:column;gap:8px;padding-left:16px;border-left:2px solid #e0e3eb;}
+    .subtask{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px;border:1px solid #f0f3f8}
+    .subtask.done{background:linear-gradient(90deg,rgba(40,199,111,0.12),rgba(124,92,255,0.05));border-color:rgba(40,199,111,0.18);}
+    .subtask .label{flex:1;white-space:normal;overflow-wrap:anywhere}
+    .subtask .label.done{text-decoration:line-through;color:var(--muted)}
+    .subtask button.icon{background:transparent;border:0;cursor:pointer;padding:6px;border-radius:6px}
+
+    .subadd{display:flex;gap:8px;margin-top:10px}
+    .subadd input{flex:1;padding:8px;border-radius:8px;border:1px solid #e9eef6;min-width:0}
+    .subadd button{padding:8px 10px;border-radius:8px;border:0;background:#e6efff;color:#0d4e8a;cursor:pointer;white-space:nowrap}
+
+    .card .actions{display:flex;gap:8px;margin-top:10px}
+    .btn-ghost{background:transparent;border:1px solid #eee;padding:8px;border-radius:8px;cursor:pointer}
+    .btn-danger{background:var(--danger);color:white;border:0;padding:8px;border-radius:8px;cursor:pointer}
+
+    .empty{padding:28px;border-radius:12px;text-align:center;color:var(--muted);background:linear-gradient(180deg,#ffffff, #fbfcff);border:1px dashed #e6e9ef}
+
+    footer{margin-top:18px;color:var(--muted);font-size:13px;text-align:center}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <img src="/mnt/data/Untitled (1).png" alt="logo" onerror="this.style.display='none'" />
+      <div class="title">
+        <h1>what to do app</h1>
+        <p>Create lists, add subtasks, mark done and delete — lightweight and clear.</p>
+      </div>
+    </header>
+
+    <!-- NEW CLEAN ADD INPUT -->
+    <section class="add-list-block">
+      <input id="newListTitle" type="text" placeholder="New list title..." />
+      <button id="addListBtn" type="button">Add New List</button>
+    </section>
+
+    <section id="lists" class="lists">
+      <div class="empty" id="emptyState">No lists yet — add one above to get started.</div>
+    </section>
+
+    <footer>Tip: add subtasks inside a list, click the checkbox to toggle done. You can delete a subtask or an entire list.</footer>
+  </div>
+
+  <template id="listTpl">
+    <div class="card">
+      <div class="head">
+        <h3 class="titleText"></h3>
+        <div class="meta">
+          <span class="pill count">0</span>
+          <button class="btn-ghost btn-delete" title="Delete list" type="button">Delete</button>
+        </div>
+      </div>
+
+      <div class="subtasks"></div>
+
+      <div class="subadd">
+        <input class="subinput" placeholder="Add a subtask..." />
+        <button class="addSub" type="button">Add</button>
+      </div>
+
+      <div class="actions">
+        <button class="btn-danger markAll" type="button">Mark all done</button>
+        <button class="btn-ghost unmarkAll" type="button">Unmark all</button>
+      </div>
+    </div>
+  </template>
+
+  <script>
+    const listsEl = document.getElementById('lists');
+    const emptyState = document.getElementById('emptyState');
+    const newListTitle = document.getElementById('newListTitle');
+    const addListBtn = document.getElementById('addListBtn');
+    const listTpl = document.getElementById('listTpl');
+
+    let lists = [];
+
+    function render(){
+      listsEl.innerHTML = '';
+      if(lists.length === 0){
+        listsEl.appendChild(emptyState);
+        return;
+      }
+
+      lists.forEach((list, idx) => {
+        const node = listTpl.content.cloneNode(true);
+        const card = node.querySelector('.card');
+        const titleText = node.querySelector('.titleText');
+        const countPill = node.querySelector('.count');
+        const subtasksEl = node.querySelector('.subtasks');
+        const subinput = node.querySelector('.subinput');
+        const addSub = node.querySelector('.addSub');
+        const deleteBtn = node.querySelector('.btn-delete');
+        const markAll = node.querySelector('.markAll');
+        const unmarkAll = node.querySelector('.unmarkAll');
+
+        titleText.textContent = list.title;
+        countPill.textContent = list.subtasks.length;
+
+        function makeSubItem(sub, sIndex){
+          const s = document.createElement('div');
+          s.className = 'subtask' + (sub.done ? ' done' : '');
+
+          const chk = document.createElement('button');
+          chk.type = 'button';
+          chk.className = 'icon';
+          chk.innerHTML = sub.done ? '✔' : '○';
+          chk.title = sub.done ? 'Mark undone' : 'Mark done';
+          chk.addEventListener('click',()=>{
+            sub.done = !sub.done;
+            render();
+          });
+
+          const lbl = document.createElement('div');
+          lbl.className = 'label' + (sub.done ? ' done' : '');
+          lbl.textContent = sub.text;
+
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'icon';
+          del.innerHTML = '✖';
+          del.title = 'Delete subtask';
+          del.addEventListener('click',()=>{
+            list.subtasks.splice(sIndex,1);
+            render();
+          });
+
+          s.appendChild(chk);
+          s.appendChild(lbl);
+          s.appendChild(del);
+          return s;
+        }
+
+        list.subtasks.forEach((sub,i)=>{
+          subtasksEl.appendChild(makeSubItem(sub,i));
+        });
+
+        addSub.addEventListener('click',()=>{
+          const val = subinput.value.trim();
+          if(!val) return;
+          list.subtasks.push({text:val,done:false});
+          subinput.value='';
+          render();
+        });
+
+        subinput.addEventListener('keydown',(e)=>{if(e.key==='Enter') addSub.click();});
+
+        deleteBtn.addEventListener('click',()=>{
+          if(!confirm('Delete this entire list?')) return;
+          lists.splice(idx,1);
+          render();
+        });
+
+        markAll.addEventListener('click', ()=>{
+          list.subtasks.forEach(s=>s.done=true);
+          render();
+        });
+
+        unmarkAll.addEventListener('click', ()=>{
+          list.subtasks.forEach(s=>s.done=false);
+          render();
+        });
+
+        if(list.subtasks.length>0 && list.subtasks.every(s=>s.done)){
+          card.classList.add('all-done');
+        }
+
+        listsEl.appendChild(node);
+      });
+    }
+
+    addListBtn.addEventListener('click',()=>{
+      const title = newListTitle.value.trim() || 'Untitled list';
+      lists.push({title,subtasks:[]});
+      newListTitle.value='';
+      render();
+    });
+
+    newListTitle.addEventListener('keydown', (e)=>{ if(e.key==='Enter') addListBtn.click();});
+
+    lists.push({title:'Day 1 learning html', subtasks:[{text:'learning basics',done:false},{text:'html tags',done:false},{text:'exercise',done:false}]});
+    render();
+  </script>
+</body>
+</html>
